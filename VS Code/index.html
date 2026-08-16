@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จองคิวการขึ้นเอ็นแบดมินตัน</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body {
+            font-family: 'Mali', cursive;
+            background: linear-gradient(135deg, #ffe1e8 0%, #d4f0ff 100%);
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            border-radius: 20px;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(90deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 154, 158, 0.4);
+        }
+
+        /* ปรับแต่ง Scrollbar ไม่ให้หน้าจอยืดเกินไป */
+        .scroll-container {
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+        
+        .scroll-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scroll-container::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 10px;
+        }
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: #ffb6c1; 
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-gray-800 p-4 md:p-8">
+
+    <header class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center bg-white p-4 rounded-2xl shadow-sm mb-6">
+        <h1 class="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-blue-500 mb-2 md:mb-0">
+            <i class="fa-solid fa-table-tennis-paddle-ball mr-2 text-pink-400"></i>จองคิวการขึ้นเอ็นแบดมินตัน
+        </h1>
+        <div class="flex items-center space-x-2 bg-gray-50 px-4 py-2 rounded-full shadow-inner">
+            <span class="text-sm font-medium">สถานะระบบ:</span>
+            <div id="status-indicator" class="w-3 h-3 rounded-full bg-yellow-400 animate-pulse"></div>
+            <span id="status-text" class="text-sm text-yellow-600 font-semibold">กำลังโหลด</span>
+        </div>
+    </header>
+
+    <nav class="max-w-4xl mx-auto flex justify-center space-x-2 md:space-x-4 mb-6">
+        <button onclick="switchTab('booking')" class="px-6 py-2 rounded-full bg-white shadow hover:bg-pink-50 text-pink-500 font-semibold transition">จองคิว</button>
+        <button onclick="switchTab('status')" class="px-6 py-2 rounded-full bg-white shadow hover:bg-blue-50 text-blue-500 font-semibold transition">ตรวจสอบสถานะ</button>
+        <button onclick="adminLogin()" class="px-6 py-2 rounded-full bg-white shadow hover:bg-purple-50 text-purple-500 font-semibold transition"><i class="fa-solid fa-lock mr-2"></i>ผู้ดูแลระบบ</button>
+    </nav>
+
+    <div class="max-w-4xl mx-auto glass-card p-6 md:p-8">
+        
+        <div id="page-booking" class="page-content block">
+            <h2 class="text-xl font-bold mb-6 text-gray-700 border-b pb-2">แบบฟอร์มการจองคิว</h2>
+            <form id="bookingForm" onsubmit="submitBooking(event)" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ชื่อ-นามสกุล</label>
+                        <input type="text" id="name" required class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-pink-300 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">เบอร์ติดต่อ</label>
+                        <input type="tel" id="phone" required class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-pink-300 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">เลือกความตึงเอ็น (lbs)</label>
+                        <select id="tension" required class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-pink-300 outline-none">
+                            <option value="">-- เลือกความตึง --</option>
+                            <script>
+                                const tensions = [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 36, 38];
+                                tensions.forEach(t => document.write(`<option value="${t} lbs">${t} lbs</option>`));
+                            </script>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ชนิดของเอ็น</label>
+                        <input type="text" id="stringType" required placeholder="เช่น BG65, Yonex Exbolt 63..." class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-pink-300 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium mb-1">ช่วงเวลาที่จอง (วันและเวลา)</label>
+                    <input type="datetime-local" id="bookingTime" required class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-pink-300 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium mb-1">รุ่นไม้แบดมินตัน และแนบรูปถ่าย</label>
+                    <div class="flex items-center border rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-pink-300 bg-white">
+                        <input type="text" id="racketModel" required placeholder="ระบุรุ่นไม้แบดมินตัน..." class="flex-grow p-2 outline-none">
+                        <label class="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-2 border-l transition flex items-center justify-center">
+                            <i class="fa-solid fa-camera text-gray-600 text-lg"></i>
+                            <input type="file" id="racketImage" accept="image/*" class="hidden" onchange="previewImage(this)">
+                        </label>
+                    </div>
+                    <div id="imagePreview" class="mt-2 text-sm text-pink-500 hidden">
+                        <i class="fa-solid fa-image mr-1"></i> แนบรูปภาพเรียบร้อยแล้ว
+                    </div>
+                </div>
+
+                <div class="pt-4 text-center">
+                    <button type="submit" class="btn-gradient text-white font-bold py-3 px-12 rounded-full text-lg w-full md:w-auto">
+                        <i class="fa-regular fa-calendar-check mr-2"></i> BOOK NOW
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div id="page-status" class="page-content hidden">
+            <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">รายการจองของคุณ</h2>
+            <div id="user-booking-list" class="scroll-container space-y-4 pr-2">
+                </div>
+        </div>
+
+        <div id="page-admin" class="page-content hidden">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h2 class="text-xl font-bold text-gray-700">ระบบจัดการหลังบ้าน (Admin)</h2>
+                <button onclick="switchTab('booking')" class="text-sm text-red-500 hover:underline"><i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ</button>
+            </div>
+            <div id="admin-booking-list" class="scroll-container space-y-4 pr-2">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ข้อมูลตัวอย่างเริ่มต้น (เก็บใน LocalStorage)
+        let bookings = JSON.parse(localStorage.getItem('badminton_bookings')) || [];
+        let currentImageBase64 = "";
+
+        // ฟังก์ชันจำลองสถานะออนไลน์
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('status-indicator').className = 'w-3 h-3 rounded-full bg-green-500 shadow-[0_0_8px_#22c55e]';
+                document.getElementById('status-text').className = 'text-sm text-green-600 font-semibold';
+                document.getElementById('status-text').innerText = 'ออนไลน์';
+            }, 1000);
+            renderUserBookings();
+        };
+
+        // สลับหน้า (Tabs)
+        function switchTab(pageId) {
+            document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+            
+            if(pageId === 'status') renderUserBookings();
+        }
+
+        // แปลงไฟล์รูปเป็น Base64
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentImageBase64 = e.target.result;
+                    document.getElementById('imagePreview').classList.remove('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // จัดรูปแบบวันที่
+        function formatDateTime(datetimeStr) {
+            const date = new Date(datetimeStr);
+            return date.toLocaleDateString('th-TH', { 
+                year: 'numeric', month: 'long', day: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            }) + ' น.';
+        }
+
+        // บันทึกการจอง
+        function submitBooking(e) {
+            e.preventDefault();
+            
+            const newBooking = {
+                id: Date.now(),
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                tension: document.getElementById('tension').value,
+                stringType: document.getElementById('stringType').value,
+                bookingTime: document.getElementById('bookingTime').value,
+                racketModel: document.getElementById('racketModel').value,
+                image: currentImageBase64,
+                status: 'รอตรวจสอบ',
+                rejectReason: ''
+            };
+
+            bookings.unshift(newBooking); // นำข้อมูลใหม่ไว้บนสุด
+            localStorage.setItem('badminton_bookings', JSON.stringify(bookings));
+
+            Swal.fire({
+                icon: 'success',
+                title: 'จองคิวสำเร็จ!',
+                text: 'กรุณารอแอดมินตรวจสอบข้อมูล',
+                confirmButtonColor: '#f472b6'
+            });
+
+            e.target.reset();
+            currentImageBase64 = "";
+            document.getElementById('imagePreview').classList.add('hidden');
+            switchTab('status');
+        }
+
+        // แสดงผลหน้าตรวจสอบสถานะ (User)
+        function renderUserBookings() {
+            const container = document.getElementById('user-booking-list');
+            container.innerHTML = '';
+
+            if(bookings.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 my-8">ยังไม่มีรายการจองคิว</p>';
+                return;
+            }
+
+            bookings.forEach(b => {
+                let statusColor = b.status === 'รอตรวจสอบ' ? 'text-yellow-500 bg-yellow-50' : 
+                                  b.status === 'อนุมัติ' ? 'text-green-500 bg-green-50' : 'text-red-500 bg-red-50';
+                
+                let rejectHtml = b.status === 'ไม่อนุมัติ' ? 
+                    `<div class="mt-3 p-3 bg-red-100 border border-red-300 text-red-700 rounded-lg text-sm">
+                        <b>หมายเหตุ:</b> ไม่อนุมัติเนื่องจาก ${b.rejectReason}
+                    </div>` : '';
+
+                let imageHtml = b.image ? 
+                    `<div class="mt-2"><span class="text-sm font-medium">รูปภาพที่แนบ:</span><br><img src="${b.image}" class="h-20 rounded border mt-1 object-cover"></div>` : '';
+
+                container.innerHTML += `
+                    <div class="border border-gray-100 bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-900">${b.name}</h3>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${statusColor}">${b.status}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-1">
+                            <i class="fa-solid fa-gear w-5 text-center"></i> จองคิวการขึ้นเอ็นแบดมินตัน (${b.stringType}, ความตึง ${b.tension})
+                        </p>
+                        <p class="text-sm text-gray-600 mb-1">
+                            <i class="fa-regular fa-clock w-5 text-center"></i> ${formatDateTime(b.bookingTime)}
+                        </p>
+                        <p class="text-sm text-gray-600">
+                            <i class="fa-solid fa-table-tennis-paddle-ball w-5 text-center"></i> รุ่น: ${b.racketModel}
+                        </p>
+                        ${imageHtml}
+                        ${rejectHtml}
+                    </div>
+                `;
+            });
+        }
+
+        // Login แอดมิน
+        function adminLogin() {
+            Swal.fire({
+                title: 'เข้าสู่ระบบแอดมิน',
+                html:
+                    '<input id="swal-user" class="swal2-input" placeholder="Username">' +
+                    '<input id="swal-pass" class="swal2-input" type="password" placeholder="Password">',
+                focusConfirm: false,
+                showCancelButton: true,
+                confirmButtonText: 'Login',
+                confirmButtonColor: '#3b82f6',
+                preConfirm: () => {
+                    const user = document.getElementById('swal-user').value;
+                    const pass = document.getElementById('swal-pass').value;
+                    if (user !== 'admin_badminton' || pass !== '676767') {
+                        Swal.showValidationMessage('User หรือ Password ไม่ถูกต้อง');
+                    }
+                    return true;
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    renderAdminBookings();
+                    switchTab('admin');
+                }
+            });
+        }
+
+        // แสดงผลหน้า Admin
+        function renderAdminBookings() {
+            const container = document.getElementById('admin-booking-list');
+            container.innerHTML = '';
+
+            if(bookings.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 my-8">ไม่มีรายการที่ต้องตรวจสอบ</p>';
+                return;
+            }
+
+            bookings.forEach((b, index) => {
+                let imageHtml = b.image ? 
+                    `<div class="mt-2"><img src="${b.image}" class="h-20 rounded border object-cover"></div>` : '<p class="text-xs text-gray-400 mt-2">ไม่มีรูปภาพ</p>';
+                
+                let actionButtons = b.status === 'รอตรวจสอบ' ? `
+                    <div class="mt-4 flex space-x-2">
+                        <button onclick="updateStatus(${index}, 'อนุมัติ')" class="flex-1 bg-green-500 text-white py-1.5 rounded-lg text-sm hover:bg-green-600 transition"><i class="fa-solid fa-check mr-1"></i> อนุมัติ</button>
+                        <button onclick="rejectBooking(${index})" class="flex-1 bg-red-500 text-white py-1.5 rounded-lg text-sm hover:bg-red-600 transition"><i class="fa-solid fa-xmark mr-1"></i> ไม่อนุมัติ</button>
+                    </div>
+                ` : `
+                    <div class="mt-4 text-center bg-gray-100 py-1.5 rounded-lg text-sm text-gray-500 font-semibold">
+                        ทำรายการแล้ว (${b.status})
+                    </div>
+                `;
+
+                container.innerHTML += `
+                    <div class="border-l-4 ${b.status === 'รอตรวจสอบ' ? 'border-yellow-400' : b.status === 'อนุมัติ' ? 'border-green-400' : 'border-red-400'} bg-white p-4 rounded-r-xl shadow-sm mb-3">
+                        <h3 class="font-bold text-md">${b.name} <span class="text-xs font-normal text-gray-500">(${b.phone})</span></h3>
+                        <p class="text-sm text-gray-600">เอ็น: ${b.stringType} | ตึง: ${b.tension}</p>
+                        <p class="text-sm text-gray-600">เวลา: ${formatDateTime(b.bookingTime)}</p>
+                        ${imageHtml}
+                        ${actionButtons}
+                    </div>
+                `;
+            });
+        }
+
+        // แอดมินอนุมัติ
+        function updateStatus(index, status) {
+            bookings[index].status = status;
+            localStorage.setItem('badminton_bookings', JSON.stringify(bookings));
+            Swal.fire({
+                icon: 'success',
+                title: 'บันทึกสถานะเรียบร้อย',
+                timer: 1500,
+                showConfirmButton: false
+            });
+            renderAdminBookings();
+        }
+
+        // แอดมินไม่อนุมัติ (บังคับใส่เหตุผล)
+        function rejectBooking(index) {
+            Swal.fire({
+                title: 'ระบุเหตุผลที่ไม่อนุมัติ',
+                input: 'text',
+                inputPlaceholder: 'เช่น ไม้มีรอยร้าว, เอ็นหมดสต๊อก...',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: 'ยืนยัน',
+                cancelButtonText: 'ยกเลิก',
+                inputValidator: (value) => {
+                    if (!value) {
+                        return 'กรุณาระบุเหตุผลที่ไม่อนุมัติ!'
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    bookings[index].status = 'ไม่อนุมัติ';
+                    bookings[index].rejectReason = result.value;
+                    localStorage.setItem('badminton_bookings', JSON.stringify(bookings));
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'บันทึกสถานะเรียบร้อย',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                    renderAdminBookings();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
